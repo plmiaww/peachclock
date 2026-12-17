@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Peachclock — a warm little clock</title>
+  <meta name="description" content="A peachy, high-refresh clock with a sweeping dial, progress rings, a daylight arc, world clocks, a stopwatch and an ambient focus mode." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#fff6f0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,200..500&family=Inter:wght@200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      var stored = null;
+      try { stored = localStorage.getItem('peachclock-theme'); } catch (e) {}
+      var prefersDark = false;
+      try { prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+      var dark = stored === 'dusk' || (stored !== 'peach' && prefersDark);
+      if (dark) root.classList.add('dusk');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#1b1114' : '#fff6f0');
+    })();
+  </script>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow g1" aria-hidden="true"></div>
+  <div class="bg-glow g2" aria-hidden="true"></div>
+  <div class="bg-glow g3" aria-hidden="true"></div>
+
+  <div class="nav-wrap">
+    <header class="nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">◷</span>
+        <span class="brand-text">PEACHCLOCK</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#dial">Dial</a>
+        <a href="#progress">Progress</a>
+        <a href="#world">World</a>
+        <a href="#stopwatch">Stopwatch</a>
+      </nav>
+      <div class="nav-right">
+        <button
+          type="button"
+          class="focus-btn"
+          id="focusBtn"
+          aria-label="Enter focus mode"
+          title="Focus mode (F)"
+        >
+          <svg class="focus-btn-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 6V3.5A1.5 1.5 0 0 1 3.5 2H6"/>
+            <path d="M10 2h2.5A1.5 1.5 0 0 1 14 3.5V6"/>
+            <path d="M14 10v2.5a1.5 1.5 0 0 1-1.5 1.5H10"/>
+            <path d="M6 14H3.5A1.5 1.5 0 0 1 2 12.5V10"/>
+            <circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="focus-btn-label">Focus</span>
+        </button>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeBtn"
+          role="switch"
+          aria-checked="false"
+          aria-label="Dark mode"
+        >
+          <span class="theme-track" aria-hidden="true">
+            <span class="theme-thumb">
+              <span class="theme-icon">☀</span>
+            </span>
+          </span>
+          <span class="theme-label">Light</span>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main id="top">
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <span class="badge anim anim-1"><span class="badge-dot" aria-hidden="true"></span><span id="greeting">Hello</span> · <span id="tzLabel">—</span></span>
+
+      <h1 class="hero-time anim anim-2" aria-label="Current time">
+        <span class="seg" id="heroH"></span>
+        <span class="hero-colon">:</span>
+        <span class="seg" id="heroM"></span>
+        <span class="hero-sec"><span class="hero-colon">:</span><span class="seg" id="heroS"></span></span>
+        <span class="hero-ms" id="heroMs">.000</span>
+        <span class="hero-mer" id="heroMer"></span>
+      </h1>
+
+      <p class="hero-date anim anim-3" id="heroDate">—</p>
+
+      <p class="lede anim anim-4">
+        A warm little clock that runs at whatever your display can do. Sweeping hands,
+        a sub-second comet, progress rings for the day, the week, the month and the year —
+        a stopwatch when you need to count, and an ambient focus mode when you just want the hour.
+      </p>
+
+      <div class="hero-actions anim anim-5">
+        <a class="btn btn-primary" href="#dial">Open the dial <span aria-hidden="true">↓</span></a>
+        <button type="button" class="btn btn-ghost" id="heroFocusBtn">Focus mode <span aria-hidden="true">✦</span></button>
+        <a class="btn btn-ghost" href="#stopwatch">Start a timer <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- ================= 01 DIAL ================= -->
+    <section class="section" id="dial">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">01 // The dial</span>
+        <h2>Local time, sweeping</h2>
+        <p class="section-sub">The second hand glides instead of stepping. The comet laps once a second and leaves a trail behind it.</p>
+      </div>
+
+      <div class="clock-card" data-reveal>
+        <div class="clock-main">
+          <div class="date-line" id="dateLine">—</div>
+
+          <div class="digital" aria-label="Current time">
+            <span class="seg" id="segH"></span>
+            <span class="colon">:</span>
+            <span class="seg" id="segM"></span>
+            <span class="colon">:</span>
+            <span class="seg" id="segS"></span>
+            <span class="ms" id="ms">.000</span>
+            <span class="meridiem" id="meridiem"></span>
+          </div>
+
+          <div class="iso-line"><span class="iso-label">ISO 8601</span> <code id="iso">—</code></div>
+
+          <div class="controls">
+            <div class="control">
+              <span class="control-label">Format</span>
+              <div class="segmented" role="group" aria-label="Hour format">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-format="24">24h</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-format="12">12h</button>
+              </div>
+            </div>
+            <div class="control">
+              <span class="control-label">Second hand</span>
+              <div class="segmented" role="group" aria-label="Second hand motion">
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-sweep="1">Sweep</button>
+                <button type="button" class="seg-btn" aria-pressed="false" data-sweep="0">Tick</button>
+              </div>
+            </div>
+            <div class="control">
+              <span class="control-label">Trail</span>
+              <div class="segmented" role="group" aria-label="Motion trail">
+                <button type="button" class="seg-btn" aria-pressed="false" data-trail="0">Off</button>
+                <button type="button" class="seg-btn is-active" aria-pressed="true" data-trail="1">On</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dial-wrap">
+          <svg class="dial" width="330" height="330" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="faceGrad" cx="50%" cy="30%" r="80%">
+                <stop offset="0%" class="dial-stop-a" />
+                <stop offset="100%" class="dial-stop-b" />
+              </radialGradient>
+              <linearGradient id="secGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff6b3d" />
+                <stop offset="100%" stop-color="#ff5470" />
+              </linearGradient>
+            </defs>
+
+            <circle cx="100" cy="100" r="94" class="dial-face" />
+            <circle cx="100" cy="100" r="92" class="dial-inner-ring" />
+            <g id="ticks"></g>
+
+            <g class="comet-group" id="cometGroup">
+              <g id="cometTrail"></g>
+              <circle cx="100" cy="8" r="3.2" fill="url(#secGrad)" />
+            </g>
+
+            <g class="hand hand-hour" id="handHour"><line x1="100" y1="112" x2="100" y2="56" /></g>
+            <g class="hand hand-minute" id="handMinute"><line x1="100" y1="116" x2="100" y2="36" /></g>
+            <g class="hand hand-second" id="handSecond"><line x1="100" y1="120" x2="100" y2="28" /></g>
+
+            <circle cx="100" cy="100" r="4.2" class="dial-cap" />
+            <circle cx="100" cy="100" r="1.7" class="dial-pin" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 PROGRESS ================= -->
+    <section class="section" id="progress">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">02 // Progress</span>
+        <h2>How much is left</h2>
+        <p class="section-sub">Four rings, four scales. They fill as the time passes and reset on their own.</p>
+      </div>
+
+      <div class="ring-grid">
+        <article class="card ring-card" data-reveal style="--i:0">
+          <svg class="ring" width="108" height="108" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52" />
+            <circle class="ring-fill" id="ringDay" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="ring-body">
+            <span class="ring-label">Day</span>
+            <span class="ring-value" id="valDay">—</span>
+            <span class="ring-foot" id="footDay">—</span>
+          </div>
+        </article>
+
+        <article class="card ring-card" data-reveal style="--i:1">
+          <svg class="ring" width="108" height="108" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52" />
+            <circle class="ring-fill" id="ringWeek" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="ring-body">
+            <span class="ring-label">Week</span>
+            <span class="ring-value" id="valWeek">—</span>
+            <span class="ring-foot" id="footWeek">—</span>
+          </div>
+        </article>
+
+        <article class="card ring-card" data-reveal style="--i:2">
+          <svg class="ring" width="108" height="108" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52" />
+            <circle class="ring-fill" id="ringMonth" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="ring-body">
+            <span class="ring-label">Month</span>
+            <span class="ring-value" id="valMonth">—</span>
+            <span class="ring-foot" id="footMonth">—</span>
+          </div>
+        </article>
+
+        <article class="card ring-card" data-reveal style="--i:3">
+          <svg class="ring" width="108" height="108" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52" />
+            <circle class="ring-fill" id="ringYear" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="ring-body">
+            <span class="ring-label">Year</span>
+            <span class="ring-value" id="valYear">—</span>
+            <span class="ring-foot" id="footYear">—</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="card dayarc-card" data-reveal>
+        <div class="dayarc-head">
+          <span class="card-eyebrow">The day so far</span>
+          <span class="dayarc-time" id="dayarcTime">—</span>
+        </div>
+        <div class="dayarc-track" id="dayarcTrack">
+          <div class="dayarc-marker" id="dayMarker"></div>
+        </div>
+        <div class="dayarc-labels" aria-hidden="true">
+          <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 WORLD ================= -->
+    <section class="section" id="world">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">03 // World</span>
+        <h2>Same instant, four horizons</h2>
+        <p class="section-sub">Offsets resolved through <code>Intl</code>, so daylight saving takes care of itself.</p>
+      </div>
+      <div class="world-grid" id="worldGrid"></div>
+    </section>
+
+    <!-- ================= 04 STOPWATCH ================= -->
+    <section class="section" id="stopwatch">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">04 // Stopwatch</span>
+        <h2>Count something yourself</h2>
+        <p class="section-sub">Press <kbd>Space</kbd> to start or stop, <kbd>L</kbd> to record a lap, <kbd>R</kbd> to reset, or <kbd>F</kbd> for focus mode.</p>
+      </div>
+
+      <div class="card sw-card" data-reveal>
+        <div class="sw-display" id="swDisplay" aria-live="off">00:00.000</div>
+        <div class="sw-actions">
+          <button type="button" class="btn btn-primary" id="swToggle">Start</button>
+          <button type="button" class="btn btn-ghost" id="swLap">Lap</button>
+          <button type="button" class="btn btn-ghost" id="swReset">Reset</button>
+        </div>
+        <ol class="sw-laps" id="swLaps"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-meta">
+      <span>Peachclock</span>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <span id="footerTz">—</span>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <span id="fpsWrap"><span id="fps">—</span> fps</span>
+    </div>
+
+    <div class="footer-credit">
+      <span class="footer-mark">
+        <span aria-hidden="true">©</span> <span id="copyYear">2026</span> · Made by
+        <a class="footer-handle" href="https://github.com/plmiaww" target="_blank" rel="noopener noreferrer">@plmiaww</a><sup class="footer-tm" aria-hidden="true">™</sup>
+      </span>
+      <a class="github-pill" href="https://github.com/plmiaww" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile plmiaww">
+        <svg class="github-icon" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span>github.com/plmiaww</span>
+        <span class="github-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ================= FOCUS MODE ================= -->
+  <div
+    class="focus-overlay"
+    id="focusOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Focus mode clock"
+    aria-hidden="true"
+    inert
+    data-palette="peach"
+    data-style="serif"
+  >
+    <canvas class="focus-canvas" id="focusCanvas" aria-hidden="true"></canvas>
+    <div class="focus-vignette" aria-hidden="true"></div>
+
+    <div class="focus-center">
+      <div class="focus-clock" id="focusClock" role="timer" aria-live="off">
+        <span class="fc-part" id="fcH">00</span><span class="fc-colon" id="fcColon" aria-hidden="true">:</span><span class="fc-part" id="fcM">00</span><span class="fc-mer" id="fcMer"></span>
+      </div>
+    </div>
+
+    <div class="focus-controls" id="focusControls" aria-label="Focus mode controls">
+      <div class="focus-group" role="group" aria-label="Clock typography">
+        <button type="button" class="fc-pill is-active" data-fstyle="serif" aria-pressed="true">Serif</button>
+        <button type="button" class="fc-pill" data-fstyle="sans" aria-pressed="false">Sans</button>
+        <button type="button" class="fc-pill" data-fstyle="mono" aria-pressed="false">Mono</button>
+      </div>
+
+      <span class="fc-sep" aria-hidden="true"></span>
+
+      <div class="focus-swatches" role="group" aria-label="Gradient mood">
+        <button type="button" class="fc-swatch is-active" data-fpalette="peach" aria-label="Peach gradient" title="Peach" aria-pressed="true"></button>
+        <button type="button" class="fc-swatch" data-fpalette="dusk" aria-label="Dusk gradient" title="Dusk" aria-pressed="false"></button>
+        <button type="button" class="fc-swatch" data-fpalette="aurora" aria-label="Aurora gradient" title="Aurora" aria-pressed="false"></button>
+        <button type="button" class="fc-swatch" data-fpalette="sage" aria-label="Sage gradient" title="Sage" aria-pressed="false"></button>
+      </div>
+
+      <span class="fc-sep" aria-hidden="true"></span>
+
+      <button type="button" class="fc-icon-btn" id="focusFullBtn" aria-label="Toggle fullscreen" title="Fullscreen">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/>
+        </svg>
+      </button>
+
+      <button type="button" class="fc-exit-btn" id="focusExitBtn" aria-label="Exit focus mode" title="Exit (Esc)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 3l10 10M13 3L3 13"/>
+        </svg>
+        <span>Exit</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
